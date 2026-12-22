@@ -48,3 +48,7 @@ STRATEGY.md
 
 # Impeccable live-mode config: local agent tooling, same family as .claude/.
 .impeccable/
+
+# Contexte éditorial local (/blog-brand)
+/BRAND.md
+/VOICE.md
