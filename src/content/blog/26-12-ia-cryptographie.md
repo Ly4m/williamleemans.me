@@ -3,7 +3,7 @@ slug: "ia-cryptographie-post-quantique"
 title: "Quand l'IA s'attaque aux maths de la crypto"
 description: "Ce que les découvertes mathématiques des IA de fin 2026 changent pour RSA, les courbes elliptiques et les réseaux euclidiens, et comment la cryptographie post-quantique s'en protège."
 pubDate: "2026-12-22"
-readingTime: 10
+readingTime: 11
 toc: true
 related:
   - "developpement-assiste-par-ia"
@@ -13,6 +13,8 @@ related:
 Fin novembre, on a vu passer des titres du genre « l'IA va casser le chiffrement ». Le 2 décembre, la Maison-Blanche (ONCD), la NSA et la CISA appelaient à accélérer la migration vers la cryptographie post-quantique, en s'appuyant sur des découvertes que des entreprises d'IA leur avaient signalées en privé.
 
 J'ai voulu comprendre ce qui avait réellement été trouvé, ce qui relève de la rumeur, et pourquoi la réponse des cryptographes n'est pas la panique mais une liste de précautions assez sobre. Je ne suis pas cryptographe : je suis développeur, j'utilise de la crypto tous les jours sans la concevoir, et c'est exactement depuis ce point de vue que j'écris.
+
+La réponse courte : rien de ce qui est public ne casse la cryptographie que vous utilisez aujourd'hui. Ce qui change, c'est la vitesse à laquelle on cherche.
 
 ## Pourquoi des maths protègent vos données
 
@@ -173,17 +175,21 @@ Imaginez une grille de points, comme les intersections d'une feuille quadrillée
 
 Sur une feuille, en deux dimensions, l'œil répond tout de suite. Mais les réseaux de la cryptographie ont des centaines de dimensions (768 pour ML-KEM-768). Là, plus d'œil, plus d'intuition, et aucun algorithme connu ne trouve la réponse en un temps raisonnable, même sur un ordinateur quantique.
 
-En pratique, on utilise une variante qui se manipule plus facilement : **LWE**, pour _Learning With Errors_ (« apprendre malgré les erreurs »). On vous donne des équations comme celles-ci, où chaque résultat a été volontairement faussé d'un ou deux :
+En pratique, on utilise une variante qui se manipule plus facilement : **LWE**, pour _Learning With Errors_ (« apprendre malgré les erreurs »). On vous donne des équations comme celles-ci, où l'on ne garde que le reste de la division par 17 (c'est le « mod 17 »), et où chaque résultat a été volontairement faussé d'un ou deux :
 
 ```
-3a + 5b + 2c ≈ 41
-7a + 1b + 4c ≈ 44
-2a + 6b + 1c ≈ 36
+3a + 5b + 2c ≈  7  (mod 17)
+7a + 1b + 4c ≈ 10  (mod 17)
+2a + 6b + 1c ≈  2  (mod 17)
 ```
 
-Sans ces petites erreurs, c'est un système d'équations comme au lycée : on combine les lignes jusqu'à isoler chaque inconnue. Avec, chaque combinaison additionne les erreurs, et au bout de quelques étapes le résultat ne veut plus rien dire. À trois inconnues, on s'en sort en essayant toutes les valeurs. À plusieurs centaines, personne ne sait faire. Le secret, ce sont les inconnues ; les équations faussées, c'est la clé publique.
+Sans ces petites erreurs, c'est un système d'équations comme au lycée : on combine les lignes jusqu'à isoler chaque inconnue. Avec, chaque combinaison additionne les erreurs, et au bout de quelques étapes le résultat ne veut plus rien dire. Le modulo compte autant que les erreurs : sur des nombres ordinaires, une petite erreur donne un résultat presque juste, et une méthode statistique classique, les moindres carrés, retrouverait le secret. Avec un reste de division, « presque juste » ne se voit plus.
 
-Seul problème : des centaines d'équations à des centaines d'inconnues, ça fait beaucoup de nombres. FrodoKEM, qui utilise LWE tel quel, a des clés publiques d'une quinzaine de kilo-octets, lourd à envoyer à chaque connexion HTTPS. ML-KEM, lui, utilise une astuce : il ne tire pas chaque équation au hasard. Il en tire une, et fabrique les suivantes en décalant ses coefficients d'un cran (à un changement de signe près).
+C'est le problème de la grille sous une autre forme : les résultats exacts correspondent à un point de la grille, les erreurs nous en écartent un peu, et retrouver le secret revient à retrouver le point le plus proche.
+
+À trois inconnues, on s'en sort en essayant toutes les valeurs. À plusieurs centaines, personne ne sait faire. Le secret, ce sont les inconnues ; les équations faussées, c'est la clé publique.
+
+Seul problème : des centaines d'équations à des centaines d'inconnues, ça fait beaucoup de nombres. Les coefficients, eux, ne voyagent pas : chacun les régénère à partir d'une petite graine aléatoire. Mais il faut les calculer, et publier les résultats. FrodoKEM, qui utilise LWE tel quel, a des clés publiques d'une quinzaine de kilo-octets, lourd à envoyer à chaque connexion HTTPS. ML-KEM, lui, utilise une astuce : il ne tire pas chaque équation au hasard. Il en tire une, et fabrique les suivantes en décalant ses coefficients d'un cran (à un changement de signe près).
 
 <figure>
 <svg class="svg-c3" role="img" aria-label="Schéma comparatif : à gauche, une grille de six lignes de nombres tous indépendants ; à droite, une grille dont seule la première ligne est choisie, chaque ligne suivante étant la précédente décalée d'un cran vers la droite." viewBox="0 0 700 288" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:700px;display:block;">
@@ -352,15 +358,15 @@ Seul problème : des centaines d'équations à des centaines d'inconnues, ça fa
   <rect class="faint" x="625" y="200" width="50" height="30"/>
   <text class="label" x="650.0" y="220" text-anchor="middle">3</text>
   <rect class="accent" x="375" y="50" width="300" height="30"/>
-  <text class="sub" x="175.0" y="256" text-anchor="middle">36 nombres indépendants</text>
-  <text class="sub" x="175.0" y="274" text-anchor="middle">à publier et à calculer</text>
+  <text class="sub" x="175.0" y="256" text-anchor="middle">36 nombres indépendants :</text>
+  <text class="sub" x="175.0" y="274" text-anchor="middle">aucun raccourci de calcul</text>
   <text class="sub" x="525.0" y="256" text-anchor="middle">une ligne suffit : chaque ligne</text>
   <text class="sub" x="525.0" y="274" text-anchor="middle">est la précédente décalée d'un cran</text>
 </svg>
-  <figcaption><span class="fig-num">Fig. 3</span> — Ce que veut dire « structuré ». À gauche, tout est aléatoire et tout doit être transmis. À droite, une seule ligne décrit tout le reste : moins de données, des calculs plus rapides, et un motif dont un attaquant peut espérer tirer parti.</figcaption>
+  <figcaption><span class="fig-num">Fig. 3</span> — Ce que veut dire « structuré ». À gauche, chaque ligne est tirée au hasard, sans lien avec les autres. À droite, une seule ligne décrit tout le reste : des calculs plus rapides, des clés plus petites, et un motif dont un attaquant peut espérer tirer parti.</figcaption>
 </figure>
 
-Les mathématiciens parlent de _Ring-LWE_ et de _Module-LWE_ ; retenez simplement que c'est du LWE « avec un motif ». Il y a beaucoup moins de données à publier et à calculer pour la même sécurité : 1 184 octets de clé publique pour ML-KEM-768.
+Les mathématiciens parlent de _Ring-LWE_ et de _Module-LWE_ ; retenez simplement que c'est du LWE « avec un motif ». Les calculs vont bien plus vite, et un seul jeu de résultats suffit là où FrodoKEM doit en publier huit : la clé publique de ML-KEM-768 tient en 1 184 octets.
 
 **Le motif rend les clés petites, mais il donne aussi une prise de plus à un attaquant.** On va y revenir.
 
@@ -370,11 +376,11 @@ Le 30 novembre 2026, Anthropic a publié [quatre articles de mathématiques sur 
 
 Le résultat principal est un **algorithme quantique** qui attaque certaines versions de LWE « avec un motif », la famille de ML-KEM et ML-DSA.
 
-Pour juger un problème, les cryptographes regardent comment le coût d'une attaque grandit quand on agrandit le problème. Jusqu'ici, on pensait que pour ces réseaux, même face à un ordinateur quantique, il grandissait de façon exponentielle : chaque cran de taille en plus multiplie l'effort. Le résultat d'Anthropic dit qu'il grandit en fait beaucoup plus lentement (les spécialistes disent « en temps quasi polynomial »). Sur le papier, c'est un changement de catégorie. Aux tailles réelles, on va le voir, ça ne change rien.
+Pour juger un problème, les cryptographes regardent comment le coût d'une attaque grandit quand on agrandit le problème. L'idéal est qu'il grandisse de façon exponentielle : chaque cran de taille en plus multiplie l'effort. Le résultat d'Anthropic dit que, face à un ordinateur quantique, il grandit beaucoup plus lentement qu'on ne le croyait (les spécialistes disent « en temps quasi polynomial »), du moins quand on allonge les lignes à motif sans en augmenter le nombre. Sur le papier, c'est un changement de catégorie.
 
 Mais avant de paniquer, il faut regarder les détails.
 
-**C'est une attaque quantique, pas classique.** Le [Cryptography Incident Review Group](https://cirg.org/statements/1/), 21 cryptographes à qui Anthropic avait montré les résultats deux semaines plus tôt, note qu'Anthropic n'a trouvé aucune amélioration classique contre les systèmes de réseaux utilisés en pratique. Il faut toujours l'ordinateur quantique qu'on n'a pas.
+**C'est une attaque quantique, pas classique.** Le [Cryptography Incident Review Group](https://cirg.org/statements/1/), un groupe de 21 cryptographes dont plusieurs avaient reçu les résultats deux semaines plus tôt, rapporte qu'Anthropic dit n'avoir trouvé aucune amélioration classique contre les systèmes de réseaux utilisés en pratique. Pour cette attaque-là, il faut toujours l'ordinateur quantique qu'on n'a pas. (Il existe des travaux classiques distincts, j'y viens.)
 
 **L'attaque est « galactique ».** C'est le mot du CIRG comme de Cloudflare pour un algorithme qui gagne sur le papier, quand la taille tend vers l'infini, mais dont le coût de départ est si monstrueux qu'il ne gagne jamais aux tailles réelles. Un raccourci qui ne devient plus court qu'au-delà de la galaxie. L'équipe crypto de Cloudflare [a fait le calcul contre ML-DSA](https://blog.cloudflare.com/pq-is-still-safe/) :
 
@@ -440,31 +446,41 @@ Comme le veut un vieil adage attribué à la NSA, les attaques ne font que s'am�
 
 ## Et RSA, et Bitcoin ?
 
-Le 2 décembre, l'ONCD, la NSA et la CISA ont publié une déclaration commune : des entreprises d'IA leur ont signalé en privé des découvertes qui [affectent la sécurité de certains systèmes cryptographiques en usage](https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk), sans menace « immédiate et généralisée », mais en appelant à accélérer le passage au post-quantique. Elles n'ont dit ni quels algorithmes, ni quelles entreprises, ni quelles méthodes. Matthew Prince, le patron de Cloudflare, a indiqué avoir été informé de « quelque chose » de sérieux, distinct des travaux publiés sur les réseaux.
+### La rumeur
 
-Les spéculations vont des courbes elliptiques à RSA, et je ne m'avancerai pas plus loin que les sources.
+Fin novembre, un message sur X affirmait qu'un labo d'IA avait peut-être cassé RSA-2048, et Elon Musk a répondu l'avoir « entendu de plusieurs personnes ». [Fortune](https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/) a fait le point : les articles publiés dans la foulée par Anthropic ne portent pas sur RSA, et aucune preuve n'est venue appuyer la rumeur.
 
-Bref, le seul résultat public et examiné par des cryptographes vise le post-quantique, et reste théorique. Les découvertes signalées aux agences, elles, ne sont pas publiques. Et Cloudflare rappelle au passage que les ordinateurs quantiques ont de toute façon plus de chances de casser RSA et les courbes elliptiques avant les réseaux.
+### Ce qui est public
+
+Pour les courbes elliptiques, en revanche, il y a un vrai résultat. Fin octobre, OpenAI a publié [une démonstration](https://github.com/openai/math) produite par un de ses modèles, qui réfute l'_Exponential Time Hypothesis_, une conjecture centrale sur la difficulté de certains problèmes de logique. La relecture externe est en cours. Des cryptographes de Bochum et du Max Planck Institute en ont tiré, le 2 décembre, [un algorithme contre le logarithme discret](https://github.com/bochum-crypto/subexponential-ecdl) sur les courbes elliptiques. Il est classique, donc sans ordinateur quantique, et plus rapide que les meilleures attaques générales connues quand les clés deviennent gigantesques. Mais le gain est mince, et les auteurs estiment qu'il ne devient avantageux que bien au-delà des tailles de P-256, P-521 ou Ed25519. Encore un algorithme galactique, en somme.
+
+La même démonstration a servi contre les réseaux structurés : [une note de Nigel Smart](https://nigelsmart.github.io/Sub-Exp-LWE/main.pdf), rédigée avec ChatGPT, décrit une attaque classique sur certaines variantes de LWE « avec un motif ». Elle dépend de la validité du résultat d'OpenAI et précise ne revendiquer aucune attaque pratique.
+
+### Ce qu'on ne sait pas
+
+Le 2 décembre, l'ONCD, la NSA et la CISA ont publié [une déclaration commune](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) : des entreprises d'IA leur ont signalé des découvertes qui affectent la sécurité d'une partie de la cryptographie en usage, sans menace « immédiate et généralisée », mais en appelant à moderniser rapidement les infrastructures. Elle ne nomme ni les algorithmes, ni les entreprises. Matthew Prince, le patron de Cloudflare, [a confirmé avoir été informé](https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk) de « quelque chose » d'important, distinct des travaux d'Anthropic sur les réseaux.
+
+Bref, les résultats publics touchent les courbes elliptiques comme les réseaux, et restent tous théoriques aux tailles utilisées. Les découvertes signalées aux agences, elles, ne sont pas publiques, et je ne m'avancerai pas plus loin que les sources. Cloudflare rappelle au passage que les ordinateurs quantiques ont de toute façon plus de chances de casser RSA et les courbes elliptiques avant les réseaux.
 
 ## Ce qui change vraiment : la vitesse
 
 Plusieurs résultats, venus de plusieurs labos, en quelques semaines, sur des problèmes que des humains étudient depuis des décennies : c'est ça qui m'a frappé.
 
-La sécurité d'un algorithme se mesure à l'effort qu'on a déjà dépensé pour le casser sans y parvenir. Si cet effort peut désormais être fourni par des modèles qui tournent en parallèle, nuit et jour, ce qui prenait dix ans de cryptanalyse peut en prendre un. On ne sait pas si RSA est plus faible qu'hier. À mon sens, **la durée de vie qu'on peut raisonnablement prêter à un algorithme vient de raccourcir**.
+La sécurité d'un algorithme se mesure à l'effort qu'on a déjà dépensé pour le casser sans y parvenir. Cet effort peut désormais être fourni aussi par des modèles qui tournent en parallèle, nuit et jour. On ne sait pas si RSA est plus faible qu'hier. Mais à mon sens, ce qui prenait dix ans de cryptanalyse pourrait en prendre beaucoup moins, et **la durée de vie qu'on peut raisonnablement prêter à un algorithme vient de raccourcir**.
 
 C'est pour ça que les recommandations ne disent pas « ML-KEM est cassé ». Elles disent, en substance : préparez-vous à ce qu'un algorithme tombe, n'importe lequel.
 
 ## Comment le post-quantique s'en protège
 
-Le CIRG termine sa déclaration par cinq recommandations. Pas de nouvel algorithme miracle, juste des règles d'ingénierie.
+La déclaration du CIRG contient plusieurs recommandations, que je regroupe ici en six points. Pas de nouvel algorithme miracle, juste des règles d'ingénierie.
 
 ### Continuer la migration
 
-Le premier conseil est de ne pas s'arrêter. Le risque quantique sur RSA et les courbes elliptiques n'a pas diminué, et le _store now, decrypt later_ non plus. Bonne nouvelle, c'est déjà largement en route : Cloudflare indique que [73 % du trafic humain](https://www.coindesk.com/tech/2026/12/03/u-s-says-ai-discoveries-affect-cryptography-in-use-is-bitcoin-s-math-at-risk) qui atteint son réseau utilise un échange de clés post-quantique, et l'entreprise a avancé son propre calendrier post-quantique de 2029 à 2027.
+Le premier conseil est de ne pas s'arrêter. Le risque quantique sur RSA et les courbes elliptiques n'a pas diminué, et le _store now, decrypt later_ non plus. Bonne nouvelle, c'est déjà largement en route : Cloudflare indique que [73 % du trafic humain](https://blog.cloudflare.com/pq-is-still-safe/) vers son réseau bénéficie déjà d'un chiffrement post-quantique, et l'entreprise a avancé son objectif de migration complète de 2029 à 2027.
 
 ### Viser le niveau de sécurité le plus élevé
 
-ML-KEM existe en trois tailles (512, 768, 1024), ML-DSA aussi. Pour monter en sécurité, ils n'allongent pas leurs lignes à motif, ils en empilent davantage : 2, 3 ou 4 blocs pour ML-KEM, ce que les spécialistes appellent le « rang ». Or l'attaque profite surtout de lignes de plus en plus longues, pas de leur nombre : quand on monte en niveau, Cloudflare note qu'elle [redevient exponentielle](https://blog.cloudflare.com/pq-is-still-safe/). Prendre le niveau le plus haut que votre application supporte, c'est donc élargir la marge, pour quelques centaines d'octets de plus par échange avec ML-KEM et environ 2 Ko de plus par signature avec ML-DSA. Une assurance bon marché.
+ML-KEM existe en trois tailles (512, 768, 1024), ML-DSA aussi. Pour monter en sécurité, ils n'allongent pas leurs lignes à motif, ils en empilent davantage : 2, 3 ou 4 blocs pour ML-KEM, ce que les spécialistes appellent le « rang ». Or l'attaque d'Anthropic profite de lignes de plus en plus longues, pas de leur nombre, rappelle le CIRG : quand on monte en niveau, Cloudflare note qu'elle [redevient exponentielle](https://blog.cloudflare.com/pq-is-still-safe/). Prendre le niveau le plus haut que votre application supporte, c'est donc élargir la marge, pour quelques centaines d'octets de plus par échange avec ML-KEM et environ 2 Ko de plus par signature avec ML-DSA. Une assurance bon marché.
 
 Précision utile : pour TLS, la plupart d'entre nous héritent du niveau choisi par leur bibliothèque ou leur navigateur (`X25519MLKEM768` aujourd'hui). Le conseil vise surtout ce que vous configurez vous-même : signatures, données stockées, protocoles internes.
 
@@ -482,14 +498,17 @@ En pratique, ça veut dire ne pas coder en dur un algorithme dans un format de f
 
 ### Diversifier les standards
 
-Enfin, le CIRG demande de standardiser davantage de familles d'algorithmes, pour que le jour où une famille tombe, l'industrie ait déjà une alternative prête. C'est le travail des organismes de normalisation, pas le nôtre. Mais c'est le même principe que l'hybridation, appliqué à l'échelle de tout l'écosystème.
+Le CIRG demande aussi de standardiser davantage de familles d'algorithmes, pour que le jour où une famille tombe, l'industrie ait déjà une alternative prête. C'est le travail des organismes de normalisation, pas le nôtre. Mais c'est le même principe que l'hybridation, appliqué à l'échelle de tout l'écosystème.
+
+### Mettre l'IA du côté de la défense
+
+Enfin, le CIRG presse les labos d'IA de travailler avec les cryptographes pour évaluer les systèmes dont on dépend aujourd'hui. Les modèles qui cherchent des failles peuvent aussi servir à éprouver un algorithme avant qu'on lui confie nos données.
 
 ## En résumé
 
-- La cryptographie repose sur des problèmes qu'on croit difficiles parce que personne n'a trouvé de raccourci. L'IA est en train de devenir quelqu'un qui cherche, et qui cherche vite.
-- Le seul résultat public et examiné par des cryptographes (Anthropic, 30 novembre 2026) est une attaque **quantique** et **galactique** contre certaines variantes structurées de LWE, la famille de problèmes de ML-KEM et ML-DSA. Il ne casse rien aujourd'hui, mais il entame la confiance à long terme.
-- Les découvertes qui ont alerté la NSA ne sont pas publiques. Aucune attaque pratique publique contre RSA ou les courbes de Bitcoin n'est connue à ce jour.
-- La réponse n'est pas de jeter le post-quantique mais de l'adopter mieux : niveau de sécurité maximal, hybrides sur des maths différentes, systèmes conçus pour changer d'algorithme.
+- Des IA ont produit des résultats publics qui touchent les réseaux structurés et, indirectement, les courbes elliptiques. Aucun ne casse quoi que ce soit aux tailles utilisées, mais ils entament la confiance à long terme.
+- Les découvertes qui ont alerté les agences américaines ne sont pas publiques.
+- La réponse n'est pas de jeter le post-quantique mais de l'adopter mieux, avec des systèmes conçus pour changer d'algorithme.
 
 Plutôt qu'une recette, voilà les questions que je me pose sur mes propres projets, et que je vous invite à vous poser :
 
