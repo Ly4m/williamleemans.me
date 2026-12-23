@@ -1,0 +1,104 @@
+/* La page que voit un humain qui ouvre /rss.xml dans son navigateur.
+
+   CSS et non XSL : Chrome a retiré XSLT en novembre 2026. Une feuille statique
+   ne peut pas atteindre les .woff2 d'Astro (nom haché au build) : elle déclare
+   les piles du site et retombe sur Georgia, sans requête sortante.
+
+   Les couleurs recopient global.css. Le thème suit le système : ce document
+   n'a pas de JavaScript pour lire la bascule du site. */
+rss {
+  color-scheme: light dark;
+  display: block;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 2rem 1rem;
+  background: #fafafa;
+  color: #252525;
+  font:
+    20px/1.6 Alegreya,
+    Georgia,
+    serif;
+}
+
+channel {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+/* Tout ce qui s'adresse aux lecteurs RSS et pas aux gens. */
+channel > *,
+guid {
+  display: none;
+}
+
+channel > title,
+channel > description,
+item,
+item > title,
+item > description,
+item > link,
+item > pubDate {
+  display: block;
+}
+
+channel > title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+channel > description {
+  margin-top: 0.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #8f6a1a;
+  font-style: italic;
+}
+
+channel > description::after {
+  content: "Ceci est un flux RSS. Pour suivre le blog, copiez l'adresse de cette page dans votre lecteur RSS.";
+  display: block;
+  margin-top: 1rem;
+  font-style: normal;
+}
+
+item {
+  padding: 1.5rem 0;
+}
+
+item > title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+item > link,
+item > pubDate {
+  color: #6b6b6b;
+  font:
+    0.8rem/1.6 "Azeret Mono",
+    ui-monospace,
+    monospace;
+}
+
+/* Le CSS ne sait pas rendre une adresse cliquable : un clic la sélectionne. */
+item > link {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (prefers-color-scheme: dark) {
+  rss {
+    background: #1a1a1a;
+    color: #fafafa;
+  }
+
+  channel > description {
+    border-bottom-color: #e4a94d;
+  }
+
+  item > link,
+  item > pubDate {
+    color: #a3a3a3;
+  }
+}
