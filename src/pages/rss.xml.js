@@ -19,7 +19,8 @@ export async function GET(context) {
     // Le site est bâti au format `directory` : `/blog/<slug>/` est l'adresse
     // réelle du fichier, celle du `<link rel="canonical">` et du sitemap.
     trailingSlash: true,
-    stylesheet: "/rss.xsl",
+    // CSS et non XSL : Chrome a retiré XSLT en novembre 2026.
+    stylesheet: "/rss.css",
     items: sortedPosts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
