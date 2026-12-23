@@ -480,10 +480,23 @@ article {
   margin: 2rem 0;
 }
 
-.prose figure > svg,
+.prose figure svg,
 .prose figure > img {
   display: block;
   margin: 0 auto;
+}
+
+/* Sous `md`, un schéma garde 600px et défile dans sa boîte : réduit à la
+   colonne, ses libellés de 11-12px tombaient à 6px à l'écran (mesuré à 390px).
+   La légende reste hors de la boîte, elle ne défile pas. */
+@media (max-width: 47.99rem) {
+  .prose .fig-scroll {
+    overflow-x: auto;
+  }
+
+  .prose .fig-scroll > svg {
+    min-width: 600px;
+  }
 }
 
 /* And the blockquote itself is NOT annotation, which is the line the register

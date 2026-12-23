@@ -25,6 +25,7 @@ En **chorégraphie**, chaque service publie un fait accompli, `PaiementAccepté`
 En **orchestration**, un composant gère le process. Il déclenche le paiement, attend, déclenche la réservation du stock, attend, et décide de la suite selon la réponse. Les participants ne se connaissent pas entre eux ; c'est l'orchestrateur qui les connaît.
 
 <figure>
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Schéma, défilant sur petit écran">
 <svg class="svg-d1" role="img" aria-label="Schéma comparatif : à gauche, la chorégraphie — quatre services enchaînés, chacun réagissant à l'événement du précédent, sans composant central ; à droite, l'orchestration — un composant central appelle successivement les quatre mêmes services." viewBox="0 0 700 235" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:700px;display:block;">
   <style>
     .svg-d1 { --stroke: #252525; --text: #252525; --sub: #6b6b6b; }
@@ -89,6 +90,7 @@ En **orchestration**, un composant gère le process. Il déclenche le paiement, 
   <text class="sub" x="525" y="198" text-anchor="middle">un composant appelle chacun à son tour</text>
   <text class="sub" x="525" y="216" text-anchor="middle">le process est écrit à un seul endroit</text>
 </svg>
+</div>
   <figcaption><span class="fig-num">Fig. 1</span> — Le même process, deux formes. À gauche une chaîne décentralisée, à droite un composant qui la gère entièrement.</figcaption>
 </figure>
 
@@ -112,6 +114,7 @@ Le vrai coût de la chorégraphie n'est pas dans ce tableau, il est dans une phr
 Le vrai coût de l'orchestration, lui, est plus simple : quelqu'un doit maintenir le chef d'orchestre, et il a tendance à absorber de la logique métier qui n'est pas la sienne.
 
 <figure>
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Schéma, défilant sur petit écran">
 <svg class="svg-d2" role="img" aria-label="Schéma comparatif de la compensation après échec : à gauche, en chorégraphie, le retour arrière se propage de service en service ; à droite, en orchestration, il part du composant central vers chaque service déjà exécuté." viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:700px;display:block;">
   <style>
     .svg-d2 { --stroke: #252525; --text: #252525; --sub: #6b6b6b; }
@@ -175,6 +178,7 @@ Le vrai coût de l'orchestration, lui, est plus simple : quelqu'un doit mainteni
   <text class="sub" x="525" y="204" text-anchor="middle">le retour arrière part d'un seul endroit</text>
   <text class="sub" x="525" y="222" text-anchor="middle">les services n'ont qu'à savoir défaire</text>
 </svg>
+</div>
   <figcaption><span class="fig-num">Fig. 2</span> — L'étape 4 échoue. C'est au moment de défaire que le choix se paie, dans un sens comme dans l'autre.</figcaption>
 </figure>
 
