@@ -410,7 +410,14 @@ const overlayTrace = trace(OVERLAY, items.length, true, true);
        à la largeur du rail et les icônes se tassaient les unes sur les
        autres ; en absolu, avant, la question ne se posait pas. */
   }
-  <div class="mb-6 flex w-max shrink-0 gap-2 pl-6">
+  {
+    /* Sous 70rem la colonne de texte commence à 200px et la rangée finit à
+       216 : la bascule passait SUR le texte. Elle se replie donc en 3 + 2, et
+       la bascule reste le dernier élément, en bas à gauche. */
+  }
+  <div
+    class="mb-6 flex w-max shrink-0 gap-2 pl-6 max-[70rem]:w-34 max-[70rem]:flex-wrap"
+  >
     {
       socialLinks.map((s) => (
         <a
