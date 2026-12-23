@@ -42,6 +42,9 @@
  * every instrument pauses while the tab is hidden.
  */
 
+// Fait du fichier un module : sans ça, ses constantes sont globales pour tsc.
+export {};
+
 const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)");
 const CELL = 20; // the dot grid's cell; dots sit at cell centers (10 + 20k)
 const DOT_COUNT = 6;
