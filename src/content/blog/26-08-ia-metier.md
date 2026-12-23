@@ -41,6 +41,7 @@ Avant, une journée typique, c'était : réfléchir vingt minutes, puis passer u
 Aujourd'hui, la transcription est accélérée. Ce qui reste, c'est formuler l'intention : ce que l'on construit, dans quel ordre, avec quels compromis, et ce que l'on refuse de faire. C'est exactement le travail que je préfère, et c'est celui qui remplit mes journées maintenant.
 
 <figure>
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Schéma, défilant sur petit écran">
 <svg class="svg-ia1" viewBox="0 0 600 195" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:600px;display:block;" role="img" aria-label="Deux axes comparant où se concentre mon temps de travail. Avant : surtout sur l'écriture du code. Maintenant : surtout sur l'intention, la conception et la relecture.">
   <style>
     .svg-ia1 { --stroke: #252525; --text: #252525; --sub: #6b6b6b; }
@@ -72,6 +73,7 @@ Aujourd'hui, la transcription est accélérée. Ce qui reste, c'est formuler l'i
   <text class="step" x="395" y="168" text-anchor="middle">écriture</text>
   <text class="step" x="525" y="168" text-anchor="middle">relecture</text>
 </svg>
+</div>
   <figcaption><span class="fig-num">Fig. 1</span> — Ce n'est pas le travail qui a disparu, c'est sa répartition qui s'est déplacée.</figcaption>
 </figure>
 

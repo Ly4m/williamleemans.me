@@ -33,6 +33,7 @@ Un commit est un petit fichier texte. Il contient une référence à l'arbre des
 Ces deux lignes ne sont pas des identifiants. Ce sont des chaînes de caractères, remplies par le client Git au moment du commit, à partir de valeurs que vous avez vous-même écrites dans votre `.gitconfig`.
 
 <figure>
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Schéma, défilant sur petit écran">
 <svg class="svg-sig" role="img" aria-label="Anatomie d'un objet commit : les champs tree, parent, author, committer, gpgsig et le message. Une accolade désigne les lignes author et committer comme du texte libre que rien ne vérifie." viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:700px;display:block;">
   <style>
     .svg-sig { --stroke: #252525; --text: #252525; --sub: #6b6b6b; }
@@ -63,6 +64,7 @@ Ces deux lignes ne sont pas des identifiants. Ce sont des chaînes de caractère
   <text class="note" x="470" y="106">texte libre,</text>
   <text class="note" x="470" y="124">rien ne le vérifie</text>
 </svg>
+</div>
 <figcaption><span class="fig-num">Fig. 1</span> — Deux lignes déclarent qui a fait le travail, la troisième le prouve.</figcaption>
 </figure>
 

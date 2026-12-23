@@ -5,8 +5,8 @@ description: "Comment garder un historique Git propre, écrire de bons commits e
 pubDate: "2025-10-15"
 readingTime: 4
 related:
+  - "signer-ses-commits"
   - "nouvelle-machine"
-  - "developpement-assiste-par-ia"
 howTo:
   name: "Comment garder un historique Git propre"
   steps:
